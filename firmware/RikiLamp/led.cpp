@@ -44,6 +44,21 @@ void LEDManager::loop() {
     _lastFrameMs = now;
     _dirty = false;
 
+    if (_statusMode == LampStatusMode::Pairing) {
+        const bool bluePhase = ((now / 450) % 2) == 0;
+        fillInstant(bluePhase ? CRGB(0, 60, 255) : CRGB(255, 255, 255));
+        FastLED.show();
+        return;
+    }
+
+    if (_statusMode == LampStatusMode::ConnectingMqtt) {
+        const uint8_t hue = (now / 12) & 0xFF;
+        const uint8_t pulse = beatsin8(24, 30, 230, now, 0);
+        fillInstant(CHSV(hue, 255, pulse));
+        FastLED.show();
+        return;
+    }
+
     if (!_powerOn) {
         fillInstant(CRGB::Black);
         FastLED.show();
@@ -135,6 +150,14 @@ void LEDManager::lampOn() {
 void LEDManager::lampOff() {
     _powerOn = false;
     storage.savePower(false);
+    markDirty();
+}
+
+void LEDManager::setStatusMode(LampStatusMode mode) {
+    if (_statusMode == mode) {
+        return;
+    }
+    _statusMode = mode;
     markDirty();
 }
 

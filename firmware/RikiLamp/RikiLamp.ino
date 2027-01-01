@@ -150,10 +150,12 @@ void setup() {
     rikiNetwork.begin();
 
     if (rikiNetwork.isProvisioning()) {
+        led.setStatusMode(LampStatusMode::Pairing);
         portal.begin();
         return;
     }
 
+    led.setStatusMode(LampStatusMode::ConnectingMqtt);
     mqtt.begin();
     mqtt.onMessage(onMqttMessage);
 
@@ -167,11 +169,13 @@ void loop() {
     rikiNetwork.loop();
 
     if (rikiNetwork.isProvisioning()) {
+        led.setStatusMode(LampStatusMode::Pairing);
         portal.loop();
         return;
     }
 
     mqtt.loop();
+    led.setStatusMode(mqtt.connected() ? LampStatusMode::Normal : LampStatusMode::ConnectingMqtt);
     diagnostics.loop();
     ota.loop();
     localServer.loop();

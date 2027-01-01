@@ -3,6 +3,12 @@
 #include "config.h"
 #include "lamp_types.h"
 
+enum class LampStatusMode : uint8_t {
+    Normal = 0,
+    Pairing,
+    ConnectingMqtt
+};
+
 class LEDManager {
 public:
     /// Initialise LEDs and restore saved colour, effect, brightness, and power state.
@@ -34,6 +40,9 @@ public:
 
     /// Turn lamp output off while preserving colour and effect.
     void lampOff();
+
+    /// Override LED output with a temporary system status pattern without affecting saved state.
+    void setStatusMode(LampStatusMode mode);
 
     bool isOn() const;
     uint8_t brightness() const;
@@ -74,6 +83,7 @@ private:
 
     LampColour _colour = LampColour::White;
     LampEffect _effect = LampEffect::Static;
+    LampStatusMode _statusMode = LampStatusMode::Normal;
     uint8_t _brightness = 255;
     bool _powerOn = true;
     bool _dirty = true;
