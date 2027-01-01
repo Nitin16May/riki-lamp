@@ -1,6 +1,7 @@
 #include "local_server.h"
 #include "led.h"
 #include "lamp_types.h"
+#include "storage.h"
 
 #include <ArduinoJson.h>
 
@@ -14,7 +15,7 @@ void LocalServer::begin() {
     _server.on("/api/status", HTTP_GET, [this]() {
         _server.sendHeader("Access-Control-Allow-Origin", "*");
         JsonDocument doc;
-        doc["lamp"] = "chakri";
+        doc["lamp"] = storage.getLampId();
         doc["power"] = led.isOn();
         doc["brightness"] = led.brightness();
         doc["colour"] = lampColourName(led.currentColour());

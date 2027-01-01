@@ -23,6 +23,28 @@ String StorageManager::getPassword() {
     return prefs.getString("pass", "");
 }
 
+void StorageManager::saveLampId(const String& lampId) {
+    String normalized = lampId;
+    normalized.toLowerCase();
+    if (normalized != "nikki" && normalized != "chakri") {
+        normalized = "chakri";
+    }
+    prefs.putString("lampId", normalized);
+}
+
+String StorageManager::getLampId() {
+    String id = prefs.getString("lampId", "chakri");
+    id.toLowerCase();
+    if (id != "nikki" && id != "chakri") {
+        return "chakri";
+    }
+    return id;
+}
+
+String StorageManager::getPartnerLampId() {
+    return (getLampId() == "chakri") ? "nikki" : "chakri";
+}
+
 void StorageManager::saveColour(LampColour colour) {
     prefs.putUChar("colour", static_cast<uint8_t>(colour));
 }

@@ -14,6 +14,10 @@ public:
     String getSSID();
     String getPassword();
 
+    void saveLampId(const String& lampId);
+    String getLampId();
+    String getPartnerLampId();
+
     void saveColour(LampColour colour);
     LampColour getColour();
 

@@ -55,6 +55,11 @@ Built with ❤️ for Chakri & Nikki
 <div class="spinner"></div>
 <div id="status">Scanning nearby Wi-Fi...</div>
 </div>
+<label>Who is this lamp for?</label>
+<select id="lampId">
+<option value="chakri">Chakri</option>
+<option value="nikki">Nikki</option>
+</select>
 <label>Wi-Fi Network</label>
 <select id="wifi"><option>Scanning...</option></select>
 <label>Password</label>
@@ -115,6 +120,7 @@ connectButton.onclick=async()=>{
             method:"POST",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({
+                lampId:document.getElementById("lampId").value,
                 ssid:wifi.value,
                 password:document.getElementById("password").value
             })
@@ -255,6 +261,7 @@ void PortalManager::handleConnect() {
 
     const char* ssidRaw = doc["ssid"];
     const char* passRaw = doc["password"];
+    const char* lampIdRaw = doc["lampId"];
 
     if (!ssidRaw || strlen(ssidRaw) == 0) {
         sendJsonResponse(_server, 400, false, "SSID is required");
@@ -263,9 +270,12 @@ void PortalManager::handleConnect() {
 
     String ssid = ssidRaw;
     String password = passRaw ? String(passRaw) : String("");
+    String lampId = lampIdRaw ? String(lampIdRaw) : String("chakri");
 
     Serial.println();
     Serial.println("====== Connect Request ======");
+    Serial.print("Lamp ID: ");
+    Serial.println(lampId);
     Serial.print("SSID: ");
     Serial.println(ssid);
 
@@ -290,6 +300,7 @@ void PortalManager::handleConnect() {
     Serial.println(WiFi.localIP());
 
     storage.saveWiFi(ssid, password);
+    storage.saveLampId(lampId);
     sendJsonResponse(_server, 200, true, "Connected to " + ssid);
 
     delay(500);

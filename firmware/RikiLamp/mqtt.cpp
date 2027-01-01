@@ -1,5 +1,7 @@
 #include "mqtt.h"
 
+#include "storage.h"
+
 #include <Arduino.h>
 #include <WiFi.h>
 #include <lwip/dns.h>
@@ -14,9 +16,6 @@ constexpr char MQTT_BROKER[] = "1ea6ac40907c404eb1eb3edfd51eedce.s1.eu.hivemq.cl
 constexpr uint16_t MQTT_PORT = 8883;
 constexpr char MQTT_USER[] = "rikilamp";
 constexpr char MQTT_PASS[] = "ChakriLovesNikki2903";
-
-constexpr char LAMP_ID[] = "chakri";
-constexpr char PARTNER_LAMP_ID[] = "nikki";
 
 constexpr char MQTT_TOPIC_ROOT[] = "riki/v1";
 constexpr unsigned long MQTT_RECONNECT_INTERVAL_MS = 5000;
@@ -64,11 +63,11 @@ MQTTManager::MQTTManager() : _client(_wifiClient) {}
 
 String MQTTManager::clientId() const {
     const uint64_t mac = ESP.getEfuseMac();
-    return String("riki-") + LAMP_ID + "-" + String((uint32_t)(mac >> 16), HEX);
+    return String("riki-") + storage.getLampId() + "-" + String((uint32_t)(mac >> 16), HEX);
 }
 
 String MQTTManager::buildTopic(const char* suffix) const {
-    return String(MQTT_TOPIC_ROOT) + "/" + LAMP_ID + "/" + suffix;
+    return String(MQTT_TOPIC_ROOT) + "/" + storage.getLampId() + "/" + suffix;
 }
 
 String MQTTManager::lightTopic() const {
@@ -76,7 +75,7 @@ String MQTTManager::lightTopic() const {
 }
 
 String MQTTManager::partnerWildcardTopic() const {
-    return String(MQTT_TOPIC_ROOT) + "/" + PARTNER_LAMP_ID + "/#";
+    return String(MQTT_TOPIC_ROOT) + "/" + storage.getPartnerLampId() + "/#";
 }
 
 void MQTTManager::messageCallback(char* topic, uint8_t* payload, unsigned int length) {
