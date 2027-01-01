@@ -1195,6 +1195,79 @@
                 grid-template-columns: minmax(0, 1fr);
             }
         }
+
+        /* --- Firmware OTA Footer --- */
+        .ota-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 20px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            margin-top: 4px;
+        }
+
+        .ota-footer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .ota-footer-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .ota-footer-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .ota-update-btn {
+            background: rgba(255, 94, 126, 0.14);
+            border: 1px solid rgba(255, 94, 126, 0.4);
+            color: #FF8AA2;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .ota-update-btn:hover {
+            background: rgba(255, 94, 126, 0.24);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255, 94, 126, 0.25);
+        }
+
+        .ota-update-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 680px) {
+            .ota-footer {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+                padding: 14px;
+            }
+            .ota-update-btn {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1443,6 +1516,17 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- Firmware OTA Footer -->
+        <div class="ota-footer">
+            <div class="ota-footer-info">
+                <div class="ota-footer-title">Firmware Updates (OTA)</div>
+                <div class="ota-footer-sub">Updates both lamps from the latest GitHub release</div>
+            </div>
+            <button id="btn-ota-update" class="ota-update-btn" onclick="triggerOtaUpdate()">
+                <span>⬆️</span> Check for Updates
+            </button>
         </div>
     </div>
 
@@ -1701,6 +1785,41 @@
                     toast.classList.remove('visible');
                 }, 2500);
             }
+        }
+
+        const OTA_BIN_URL = "https://github.com/Nitin16May/riki-lamp/releases/latest/download/RikiLamp.ino.bin";
+
+        function triggerOtaUpdate() {
+            if (!client || !client.connected) {
+                showToast("⚠️ Not connected to broker yet");
+                return;
+            }
+
+            if (!confirm("Send OTA update signal to both lamps? They will download the latest RikiLamp.ino.bin and reboot.")) {
+                return;
+            }
+
+            const btn = document.getElementById('btn-ota-update');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>⏳</span> Sending Update...';
+            }
+
+            const payload = JSON.stringify({ url: OTA_BIN_URL });
+
+            // Never retain OTA messages or lamps will re-flash in a loop on reboot
+            client.publish("riki/v1/chakri/ota", payload, { retain: false, qos: 1 });
+            client.publish("riki/v1/nikki/ota", payload, { retain: false, qos: 1 });
+
+            showToast("⬆️ Update signal sent to both lamps!");
+            appendLog(`Sent OTA update signal to both lamps (<strong>latest release</strong>)`, "info");
+
+            setTimeout(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>⬆️</span> Check for Updates';
+                }
+            }, 5000);
         }
 
         function sendColor(colorKey) {
