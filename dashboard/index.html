@@ -1390,6 +1390,17 @@
                 <div class="mood-control-grid" id="effects-control-grid">
                     <!-- Populated dynamically -->
                 </div>
+
+                <!-- Firmware OTA Footer (Controls tab only) -->
+                <div class="ota-footer">
+                    <div class="ota-footer-info">
+                        <div class="ota-footer-title">Firmware Updates (OTA)</div>
+                        <div class="ota-footer-sub">Updates both lamps from the latest GitHub release</div>
+                    </div>
+                    <button id="btn-ota-update" class="ota-update-btn" onclick="triggerOtaUpdate()">
+                        <span>⬆️</span> Check for Updates
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -1516,17 +1527,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <!-- Firmware OTA Footer -->
-        <div class="ota-footer">
-            <div class="ota-footer-info">
-                <div class="ota-footer-title">Firmware Updates (OTA)</div>
-                <div class="ota-footer-sub">Updates both lamps from the latest GitHub release</div>
-            </div>
-            <button id="btn-ota-update" class="ota-update-btn" onclick="triggerOtaUpdate()">
-                <span>⬆️</span> Check for Updates
-            </button>
         </div>
     </div>
 
