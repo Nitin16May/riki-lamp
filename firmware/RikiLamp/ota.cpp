@@ -75,6 +75,7 @@ bool OTAManager::updateFromUrl(const char* url) {
     WiFiClientSecure client;
     client.setInsecure(); // Allow downloading from GitHub / Cloud without strict certificate check
 
+    httpUpdate.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS);
     httpUpdate.rebootOnUpdate(true);
     t_httpUpdate_return ret = httpUpdate.update(client, url);
 
